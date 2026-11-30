@@ -1,0 +1,12 @@
+{
+  "name": "pedalboard",
+  "version": "1.0.0",
+  "description": "Catalogue guitar pedals and the settings used live",
+  "main": "server.js",
+  "engines": { "node": ">=22.5" },
+  "scripts": {
+    "start": "node --no-warnings=ExperimentalWarning server.js",
+    "test": "node --test",
+    "precommit": "node scripts/precommit-check.js"
+  }
+}

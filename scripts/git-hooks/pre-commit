@@ -1,0 +1,5 @@
+#!/bin/sh
+# Git runs this with the repository root as the working directory once
+# core.hooksPath points here. cd keeps a direct invocation working too.
+cd "$(dirname "$0")/../.." || exit 1
+exec node scripts/precommit-check.js
