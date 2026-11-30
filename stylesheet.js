@@ -1,6 +1,10 @@
 // Page stylesheet, inlined by the HTML layout.
 module.exports = `  body { font-family: system-ui, sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; color: #222; }
   a { color: #b4451f; } h1 a { text-decoration: none; color: inherit; }
+  header.top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 1.5rem; margin-bottom: 1.5rem; }
+  header.top h1 { margin: 0; }
+  nav.menu { display: flex; flex-wrap: wrap; gap: .75rem; }
+  nav.menu a[aria-current="page"] { font-weight: 700; text-decoration: underline; text-underline-offset: .15em; }
   .scroll { overflow-x: auto; }
   table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
   th, td { border-bottom: 1px solid #ddd; padding: .5rem; text-align: left; vertical-align: middle; }

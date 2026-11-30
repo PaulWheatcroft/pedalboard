@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { pedalList, newPedalForm, pedalDetail, editSetting, notFound } = require('./views');
+const { menu, pedalList, newPedalForm, pedalDetail, editSetting, notFound } = require('./views');
 
 const nasty = `A & B <C> "D" 'E'`;
 const escaped = 'A &amp; B &lt;C&gt; &quot;D&quot; &#39;E&#39;';
@@ -9,6 +9,8 @@ test('renders the catalogue pages', () => {
   const list = pedalList([
     { id: 4, name: nasty, brand: null, type: 'Delay', setting_count: 2 },
   ]);
+  assert.deepEqual(menu.map(item => item.href), ['/', '/pedals/new']);
+  assert.ok(list.includes('<nav class="menu" aria-label="Pages"><a href="/" aria-current="page">Pedals</a><a href="/pedals/new">Add a pedal</a></nav>'));
   assert.ok(list.includes('🎸 Pedalboard'));
   assert.ok(list.includes(escaped));
   assert.equal(list.includes(nasty), false);
@@ -21,9 +23,11 @@ test('renders the catalogue pages', () => {
   const form = newPedalForm();
   assert.equal(form.match(/name="pname"/g).length, 4);
   assert.ok(form.includes('action="/pedals"'));
+  assert.ok(form.includes('<nav class="menu" aria-label="Pages"><a href="/">Pedals</a><a href="/pedals/new" aria-current="page">Add a pedal</a></nav>'));
   assert.ok(form.includes('Add a pedal'));
 
   const missing = notFound();
+  assert.ok(missing.includes('<nav class="menu" aria-label="Pages"><a href="/">Pedals</a><a href="/pedals/new">Add a pedal</a></nav>'));
   assert.ok(missing.includes('Not found.'));
   assert.ok(missing.includes('href="/"'));
   assert.ok(missing.includes('<title>Not found · Pedalboard</title>'));
@@ -41,6 +45,7 @@ test('renders a pedal, its settings, and the edit form', () => {
     { id: 9, name: 'Clean', notes: '', values: { 1: '', 2: 4 } },
   ];
   const detail = pedalDetail(pedal, params, settings);
+  assert.ok(detail.includes('<nav class="menu" aria-label="Pages"><a href="/">Pedals</a><a href="/pedals/new">Add a pedal</a></nav>'));
   assert.ok(detail.includes(escaped));
   assert.equal(detail.includes(nasty), false);
   assert.ok(detail.includes('width="36"'));
@@ -69,6 +74,7 @@ test('renders a pedal, its settings, and the edit form', () => {
     { id: 8, name: nasty, notes: 'bridge', values: { 1: 600, 2: 1, 3: 300 } },
     params,
   );
+  assert.ok(edited.includes('<nav class="menu" aria-label="Pages"><a href="/">Pedals</a><a href="/pedals/new">Add a pedal</a></nav>'));
   assert.ok(edited.includes('href="/pedals/4"'));
   assert.ok(edited.includes('action="/settings/8"'));
   assert.ok(edited.includes(`value="${escaped}"`));

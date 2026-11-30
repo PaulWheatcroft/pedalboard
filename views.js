@@ -7,13 +7,26 @@ const browserScript = require('./browser');
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-const layout = (title, body) => `<!doctype html>
+// Top-level pages. Push another { href, label } for a new section, and pass
+// that href as the active path when the page renders.
+const menu = [
+  { href: '/', label: 'Pedals' },
+  { href: '/pedals/new', label: 'Add a pedal' },
+];
+
+function menuNav(active) {
+  const links = menu.map(item =>
+    `<a href="${esc(item.href)}"${item.href === active ? ' aria-current="page"' : ''}>${esc(item.label)}</a>`).join('');
+  return `<nav class="menu" aria-label="Pages">${links}</nav>`;
+}
+
+const layout = (title, body, active) => `<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)} · Pedalboard</title>
 <style>
 ${stylesheet}</style></head>
-<body><h1><a href="/">🎸 Pedalboard</a></h1>${body}
+<body><header class="top"><h1><a href="/">🎸 Pedalboard</a></h1>${menuNav(active)}</header>${body}
 <script>
 ${browserScript}</script>
 </body></html>`;
@@ -109,7 +122,7 @@ function pedalList(pedals) {
   return layout('My pedals', `
     <p><a href="/pedals/new">+ Add a pedal</a></p>
     ${pedals.length ? `<table><tr><th>Pedal</th><th>Brand</th><th>Type</th><th>Live settings</th></tr>${rows}</table>`
-                    : '<p class="muted">No pedals yet.</p>'}`);
+                    : '<p class="muted">No pedals yet.</p>'}`, '/');
 }
 
 function newPedalForm() {
@@ -125,7 +138,7 @@ function newPedalForm() {
         ${rows}
       </fieldset>
       <button>Save</button>
-    </form>`);
+    </form>`, '/pedals/new');
 }
 
 function pedalDetail(pedal, params, settings) {
@@ -177,4 +190,4 @@ function editSetting(pedal, setting, params) {
 
 const notFound = () => layout('Not found', '<p>Not found. <a href="/">Back</a></p>');
 
-module.exports = { pedalList, newPedalForm, pedalDetail, editSetting, notFound };
+module.exports = { menu, pedalList, newPedalForm, pedalDetail, editSetting, notFound };
