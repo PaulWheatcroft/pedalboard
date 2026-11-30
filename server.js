@@ -34,6 +34,21 @@ route('GET', '/pedals/:id', (req, res, { id }) => {
   html(res, views.pedalDetail(pedal, db.getParameters(id), db.getSettings(id)));
 });
 
+route('GET', '/pedals/:id/edit', (req, res, { id }) => {
+  const pedal = db.getPedal(id);
+  if (!pedal) return html(res, views.notFound(), 404);
+  html(res, views.editPedal(pedal));
+});
+
+route('POST', '/pedals/:id', async (req, res, { id }) => {
+  if (!db.getPedal(id)) return html(res, views.notFound(), 404);
+  const f = await form(req);
+  const name = f.get('name');
+  if (!name?.trim()) return redirect(res, `/pedals/${id}/edit`);
+  db.updatePedal(id, name.trim(), f.get('brand')?.trim(), f.get('type')?.trim());
+  redirect(res, `/pedals/${id}`);
+});
+
 route('POST', '/pedals/:id/parameters', async (req, res, { id }) => {
   const f = await form(req);
   if (db.getPedal(id)) db.addParameter(id, {

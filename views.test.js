@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { menu, pedalList, newPedalForm, pedalDetail, editSetting, notFound } = require('./views');
+const { menu, pedalList, newPedalForm, pedalDetail, editPedal, editSetting, notFound } = require('./views');
 
 const nasty = `A & B <C> "D" 'E'`;
 const escaped = 'A &amp; B &lt;C&gt; &quot;D&quot; &#39;E&#39;';
@@ -58,6 +58,7 @@ test('renders a pedal, its settings, and the edit form', () => {
   assert.ok(detail.includes('>4</td>'));
   assert.ok(detail.includes('class="muted">—</span>'));
   assert.ok(detail.includes('value="0" checked'));
+  assert.ok(detail.includes('href="/pedals/4/edit"'));
   assert.ok(detail.includes('href="/settings/8/edit"'));
   assert.ok(detail.includes('action="/settings/8/delete"'));
   assert.ok(detail.includes('>delete</button>'));
@@ -68,6 +69,13 @@ test('renders a pedal, its settings, and the edit form', () => {
   const empty = pedalDetail({ id: 1, name: 'Empty', brand: '', type: '' }, [], []);
   assert.ok(empty.includes('No settings saved yet.'));
   assert.ok(empty.includes('Add a control first.'));
+
+  const editedPedal = editPedal(pedal);
+  assert.ok(editedPedal.includes('action="/pedals/4"'));
+  assert.ok(editedPedal.includes(`value="${escaped}"`));
+  assert.ok(editedPedal.includes('value="Boss"'));
+  assert.ok(editedPedal.includes('value="Delay"'));
+  assert.ok(editedPedal.includes('href="/pedals/4"'));
 
   const edited = editSetting(
     pedal,

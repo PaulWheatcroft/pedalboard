@@ -89,6 +89,25 @@ test('serves the catalogue over HTTP', async () => {
     let page = await send('GET', `/pedals/${id}`);
     assert.equal(page.status, 200);
     assert.match(page.body, /BD-2/);
+    assert.match(page.body, new RegExp(`href="/pedals/${id}/edit"`));
+    const pedalEditor = await send('GET', `/pedals/${id}/edit`);
+    assert.equal(pedalEditor.status, 200);
+    assert.match(pedalEditor.body, /value="BD-2"/);
+    const blankPedal = await send('POST', `/pedals/${id}`, new URLSearchParams({ name: '  ' }));
+    assert.equal(blankPedal.status, 303);
+    assert.equal(blankPedal.location, `/pedals/${id}/edit`);
+    const renamed = await send('POST', `/pedals/${id}`, new URLSearchParams({
+      name: ' Blues Driver ', brand: ' Boss ', type: ' Drive ',
+    }));
+    assert.equal(renamed.status, 303);
+    assert.equal(renamed.location, `/pedals/${id}`);
+    page = await send('GET', `/pedals/${id}`);
+    assert.match(page.body, /Blues Driver/);
+    assert.match(page.body, /Boss/);
+    const missingEdit = await send('GET', '/pedals/999999/edit');
+    assert.equal(missingEdit.status, 404);
+    const missingUpdate = await send('POST', '/pedals/999999', new URLSearchParams({ name: 'Nope' }));
+    assert.equal(missingUpdate.status, 404);
     assert.match(page.body, /No settings saved yet/);
     assert.equal(paramIds(page.body).length, 2);
 

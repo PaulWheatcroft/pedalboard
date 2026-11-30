@@ -120,7 +120,6 @@ function pedalList(pedals) {
       <td>${esc(p.brand)}</td><td>${esc(p.type)}</td>
       <td>${p.setting_count}</td></tr>`).join('');
   return layout('My pedals', `
-    <p><a href="/pedals/new">+ Add a pedal</a></p>
     ${pedals.length ? `<table><tr><th>Pedal</th><th>Brand</th><th>Type</th><th>Live settings</th></tr>${rows}</table>`
                     : '<p class="muted">No pedals yet.</p>'}`, '/');
 }
@@ -150,6 +149,7 @@ function pedalDetail(pedal, params, settings) {
 
   return layout(pedal.name, `
     <h2>${esc(pedal.name)} <span class="muted">${esc(pedal.brand)} · ${esc(pedal.type)}</span></h2>
+    <p class="actions"><a href="/pedals/${pedal.id}/edit">edit</a></p>
 
     <h3>Live settings</h3>
     ${settings.length ? `<div class="scroll"><table><tr><th>Setting</th>${head}<th></th></tr>${rows}</table></div>`
@@ -179,6 +179,18 @@ function pedalDetail(pedal, params, settings) {
     <p>${deleteButton(`/pedals/${pedal.id}/delete`, 'Delete this pedal')}</p>`);
 }
 
+function editPedal(pedal) {
+  return layout(pedal.name, `
+    <p><a href="/pedals/${pedal.id}">${esc(pedal.name)}</a></p>
+    <h2>Edit pedal</h2>
+    <form method="post" action="/pedals/${pedal.id}">
+      <label>Name <input name="name" required value="${esc(pedal.name)}"></label>
+      <label>Brand <input name="brand" value="${esc(pedal.brand)}"></label>
+      <label>Type <input name="type" value="${esc(pedal.type)}"></label>
+      <button>Save changes</button>
+    </form>`);
+}
+
 function editSetting(pedal, setting, params) {
   return layout(setting.name, `
     <p><a href="/pedals/${pedal.id}">${esc(pedal.name)}</a></p>
@@ -190,4 +202,4 @@ function editSetting(pedal, setting, params) {
 
 const notFound = () => layout('Not found', '<p>Not found. <a href="/">Back</a></p>');
 
-module.exports = { menu, pedalList, newPedalForm, pedalDetail, editSetting, notFound };
+module.exports = { menu, pedalList, newPedalForm, pedalDetail, editPedal, editSetting, notFound };

@@ -150,6 +150,13 @@ function addParameter(pedalId, input) {
     .run(pedalId, c.name, n, c.kind, c.positions, c.labels ? JSON.stringify(c.labels) : null);
 }
 
+function updatePedal(id, name, brand, type) {
+  const row = db.prepare('SELECT id FROM pedals WHERE id = ?').get(id);
+  if (!row) return null;
+  db.prepare('UPDATE pedals SET name = ?, brand = ?, type = ? WHERE id = ?').run(name, brand, type, id);
+  return Number(id);
+}
+
 function deletePedal(id) {
   db.prepare('DELETE FROM pedals WHERE id = ?').run(id);
 }
@@ -210,6 +217,6 @@ function deleteSetting(id) {
 }
 
 module.exports = {
-  listPedals, getPedal, getParameters, createPedal, addParameter, deletePedal,
+  listPedals, getPedal, getParameters, createPedal, addParameter, updatePedal, deletePedal,
   getSettings, getSetting, createSetting, updateSetting, deleteSetting,
 };

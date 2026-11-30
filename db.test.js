@@ -150,6 +150,11 @@ test('seeds an empty database and edits pedals', () => {
   assert.equal(setting.values[presence.id], undefined);
   assert.equal(setting.values[999999], undefined);
 
+  assert.equal(db.updatePedal(id, 'BD-2', 'Boss', 'Drive'), id);
+  assert.equal(db.getPedal(id).name, 'BD-2');
+  assert.equal(db.getPedal(id).brand, 'Boss');
+  assert.equal(db.getPedal(id).type, 'Drive');
+  assert.equal(db.updatePedal(999999, 'Missing', '', ''), null);
   assert.equal(db.updateSetting(settingId, 'Solo 2', 'quieter', { [gain.id]: '100' }), id);
   setting = db.getSetting(settingId);
   assert.equal(setting.name, 'Solo 2');
