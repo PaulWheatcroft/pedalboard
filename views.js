@@ -26,7 +26,7 @@ const layout = (title, body, active) => `<!doctype html>
 <title>${esc(title)} · Pedalboard</title>
 <style>
 ${stylesheet}</style></head>
-<body><header class="top"><h1><a href="/">🎸 Pedalboard</a></h1>${menuNav(active)}</header>${body}
+<body><header class="top"><h1><a href="/">🎸 Pedalboard</a></h1>${menuNav(active)}</header><main>${body}</main>
 <script>
 ${browserScript}</script>
 </body></html>`;
@@ -120,7 +120,7 @@ function pedalList(pedals) {
       <td>${esc(p.brand)}</td><td>${esc(p.type)}</td>
       <td>${p.setting_count}</td></tr>`).join('');
   return layout('My pedals', `
-    ${pedals.length ? `<table><tr><th>Pedal</th><th>Brand</th><th>Type</th><th>Live settings</th></tr>${rows}</table>`
+    ${pedals.length ? `<div class="scroll"><table><thead><tr><th>Pedal</th><th>Brand</th><th>Type</th><th>Live settings</th></tr></thead><tbody>${rows}</tbody></table></div>`
                     : '<p class="muted">No pedals yet.</p>'}`, '/');
 }
 
@@ -152,7 +152,7 @@ function pedalDetail(pedal, params, settings) {
     <p class="actions"><a href="/pedals/${pedal.id}/edit">edit</a></p>
 
     <h3>Live settings</h3>
-    ${settings.length ? `<div class="scroll"><table><tr><th>Setting</th>${head}<th></th></tr>${rows}</table></div>`
+    ${settings.length ? `<div class="scroll"><table><thead><tr><th>Setting</th>${head}<th></th></tr></thead><tbody>${rows}</tbody></table></div>`
                       : '<p class="muted">No settings saved yet.</p>'}
 
     <fieldset><legend>New setting</legend>
