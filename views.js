@@ -11,6 +11,7 @@ const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c =>
 // that href as the active path when the page renders.
 const menu = [
   { href: '/', label: 'Pedals' },
+  { href: '/board', label: 'Board' },
   { href: '/pedals/new', label: 'Add a pedal' },
 ];
 
@@ -59,7 +60,6 @@ function knobControl(param, raw) {
   return `<div class="control"><span class="control-name">${esc(param.name)}</span>
     <span class="knob">
       ${dial(value)}
-      <output class="clock">${formatPot(value)}</output>
       <input type="range" name="param_${param.id}" min="0" max="600" step="1" value="${value}" aria-label="${esc(param.name)}">
     </span></div>`;
 }
@@ -81,7 +81,7 @@ function settingForm(action, params, setting, button) {
   const values = setting?.values || {};
   return `<form method="post" action="${action}">
     <label>Name <input name="name" required value="${esc(setting?.name ?? '')}" placeholder="e.g. Song 3 – solo"></label>
-    <p class="hint">Drag a knob from 7:00 (minimum) round to 5:00 (maximum). Arrow keys nudge it once the knob is focused.</p>
+    <p class="hint">Drag a knob from minimum round to maximum. Arrow keys nudge it once the knob is focused.</p>
     ${params.map(p => controlInput(p, values[p.id])).join('')}
     <label>Notes <input name="notes" size="40" value="${esc(setting?.notes ?? '')}"></label>
     <button>${esc(button)}</button>
@@ -94,9 +94,8 @@ function controlReadout(param, raw) {
     const label = (param.labels || [])[Number(raw)];
     return esc(label ?? raw);
   }
-  const clock = formatPot(raw);
-  if (clock == null) return esc(raw);
-  return `<span class="readout">${dial(Number(raw), true)}<span class="clock">${clock}</span></span>`;
+  if (formatPot(raw) == null) return esc(raw);
+  return `<span class="readout">${dial(Number(raw), true)}</span>`;
 }
 
 function controlRow() {
@@ -114,14 +113,44 @@ function controlRow() {
   </div>`;
 }
 
+function boardToggle(pedal) {
+  const on = Boolean(pedal.on_board);
+  return `<form class="inline" method="post" action="/pedals/${pedal.id}/board">
+    <input type="hidden" name="on" value="${on ? '0' : '1'}">
+    <button class="board-toggle" aria-pressed="${on ? 'true' : 'false'}">${on ? 'On board' : 'Add'}</button></form>`;
+}
+
 function pedalList(pedals) {
   const rows = pedals.map(p => `<tr>
       <td><a href="/pedals/${p.id}">${esc(p.name)}</a></td>
       <td>${esc(p.brand)}</td><td>${esc(p.type)}</td>
-      <td>${p.setting_count}</td></tr>`).join('');
+      <td>${p.setting_count}</td>
+      <td>${boardToggle(p)}</td></tr>`).join('');
   return layout('My pedals', `
-    ${pedals.length ? `<div class="scroll"><table><thead><tr><th>Pedal</th><th>Brand</th><th>Type</th><th>Live settings</th></tr></thead><tbody>${rows}</tbody></table></div>`
+    ${pedals.length ? `<div class="scroll"><table><thead><tr><th>Pedal</th><th>Brand</th><th>Type</th><th>Live settings</th><th>Board</th></tr></thead><tbody>${rows}</tbody></table></div>`
                     : '<p class="muted">No pedals yet.</p>'}`, '/');
+}
+
+function boardRows(params, setting) {
+  return params.map(p => `<div class="board-row"><span class="board-name">${esc(p.name)}</span>${controlReadout(p, setting.values[p.id])}</div>`).join('');
+}
+
+function boardCard(pedal, params, settings) {
+  const meta = [pedal.brand, pedal.type].filter(Boolean).join(' · ');
+  const body = !params.length ? '<p class="muted">No controls yet.</p>'
+    : settings.length ? settings.map(s => `<section class="board-setting"><h3>${esc(s.name)}</h3>${boardRows(params, s)}</section>`).join('')
+    : '<p class="muted">No settings saved yet.</p>';
+  return `<article class="board-card"><header>
+      <h2><a href="/pedals/${pedal.id}">${esc(pedal.name)}</a></h2>
+      ${meta ? `<p class="muted">${esc(meta)}</p>` : ''}
+    </header>${body}</article>`;
+}
+
+function boardPage(cards) {
+  const body = cards.length
+    ? `<div class="board">${cards.map(c => boardCard(c.pedal, c.params, c.settings)).join('')}</div>`
+    : '<p class="muted">Nothing on the board yet. Mark a pedal from the list.</p>';
+  return layout('Board', `<h2>Board</h2>${body}`, '/board');
 }
 
 function newPedalForm() {
@@ -202,4 +231,4 @@ function editSetting(pedal, setting, params) {
 
 const notFound = () => layout('Not found', '<p>Not found. <a href="/">Back</a></p>');
 
-module.exports = { menu, pedalList, newPedalForm, pedalDetail, editPedal, editSetting, notFound };
+module.exports = { menu, pedalList, boardPage, newPedalForm, pedalDetail, editPedal, editSetting, notFound };

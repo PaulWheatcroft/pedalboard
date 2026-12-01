@@ -9,10 +9,12 @@ db.exec(`
 
   -- A physical pedal you own.
   CREATE TABLE IF NOT EXISTS pedals (
-    id     INTEGER PRIMARY KEY,
-    name   TEXT NOT NULL,
-    brand  TEXT,
-    type   TEXT            -- e.g. overdrive, delay, reverb
+    id           INTEGER PRIMARY KEY,
+    name         TEXT NOT NULL,
+    brand        TEXT,
+    type         TEXT,             -- e.g. overdrive, delay, reverb
+    on_board     INTEGER NOT NULL DEFAULT 0,
+    board_order  INTEGER NOT NULL DEFAULT 0
   );
 
   -- The knobs and switches on a pedal. Each pedal defines its own list.
@@ -53,6 +55,9 @@ function ensureColumns() {
   if (!cols.has('kind')) db.exec("ALTER TABLE parameters ADD COLUMN kind TEXT NOT NULL DEFAULT 'pot'");
   if (!cols.has('positions')) db.exec('ALTER TABLE parameters ADD COLUMN positions INTEGER');
   if (!cols.has('labels')) db.exec('ALTER TABLE parameters ADD COLUMN labels TEXT');
+  const pedalCols = new Set(db.prepare('PRAGMA table_info(pedals)').all().map(c => c.name));
+  if (!pedalCols.has('on_board')) db.exec('ALTER TABLE pedals ADD COLUMN on_board INTEGER NOT NULL DEFAULT 0');
+  if (!pedalCols.has('board_order')) db.exec('ALTER TABLE pedals ADD COLUMN board_order INTEGER NOT NULL DEFAULT 0');
 }
 ensureColumns();
 
@@ -161,6 +166,21 @@ function deletePedal(id) {
   db.prepare('DELETE FROM pedals WHERE id = ?').run(id);
 }
 
+function setOnBoard(id, on) {
+  if (!getPedal(id)) return null;
+  if (!on) {
+    db.prepare('UPDATE pedals SET on_board = 0 WHERE id = ?').run(id);
+    return Number(id);
+  }
+  const { n } = db.prepare('SELECT COALESCE(MAX(board_order), 0) + 1 AS n FROM pedals').get();
+  db.prepare('UPDATE pedals SET on_board = 1, board_order = ? WHERE id = ?').run(n, id);
+  return Number(id);
+}
+
+function listBoard() {
+  return db.prepare('SELECT * FROM pedals WHERE on_board = 1 ORDER BY board_order, id').all();
+}
+
 // Returns settings with their values keyed by parameter id: { id, name, notes, values: { [paramId]: value } }
 function getSettings(pedalId) {
   const settings = db.prepare('SELECT * FROM settings WHERE pedal_id = ? ORDER BY name').all(pedalId);
@@ -218,5 +238,6 @@ function deleteSetting(id) {
 
 module.exports = {
   listPedals, getPedal, getParameters, createPedal, addParameter, updatePedal, deletePedal,
+  setOnBoard, listBoard,
   getSettings, getSetting, createSetting, updateSetting, deleteSetting,
 };

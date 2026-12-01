@@ -71,6 +71,7 @@ const db = loadDb(tempFile());
 test('migrates controls stored before they had a type', () => {
   const [pedal] = legacy.listPedals();
   assert.equal(pedal.name, 'Memory Man');
+  assert.equal(pedal.on_board, 0);
   const params = legacy.getParameters(pedal.id);
   const mix = params.find(p => p.name === 'Mix');
   const bypass = params.find(p => p.name === 'Bypass');
@@ -168,6 +169,17 @@ test('seeds an empty database and edits pedals', () => {
 
   assert.equal(db.deleteSetting(settingId), id);
   assert.equal(db.getSetting(settingId), null);
+
+  assert.equal(db.setOnBoard(999999, true), null);
+  assert.deepEqual(db.listBoard(), []);
+  assert.equal(Number(screamer.on_board), 0);
+  assert.equal(db.setOnBoard(id, true), id);
+  assert.equal(db.getPedal(id).on_board, 1);
+  assert.equal(db.setOnBoard(screamer.id, true), screamer.id);
+  assert.deepEqual(db.listBoard().map(p => p.id), [id, screamer.id]);
+  assert.equal(db.setOnBoard(id, false), id);
+  assert.equal(db.getPedal(id).on_board, 0);
+  assert.deepEqual(db.listBoard().map(p => p.id), [screamer.id]);
   assert.equal(db.deleteSetting(settingId), undefined);
   db.deletePedal(id);
   assert.equal(db.getPedal(id), undefined);

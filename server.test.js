@@ -52,6 +52,11 @@ test('serves the catalogue over HTTP', async () => {
     assert.equal(home.status, 200);
     assert.match(home.body, /Tube Screamer/);
     assert.match(home.body, /🎸 Pedalboard/);
+    assert.match(home.body, /action="\/pedals\/\d+\/board"/);
+
+    const emptyBoard = await send('GET', '/board');
+    assert.equal(emptyBoard.status, 200);
+    assert.match(emptyBoard.body, /Nothing on the board yet/);
 
     const form = await send('GET', '/pedals/new');
     assert.equal(form.status, 200);
@@ -142,7 +147,7 @@ test('serves the catalogue over HTTP', async () => {
 
     page = await send('GET', `/pedals/${id}`);
     assert.match(page.body, /Crunch/);
-    assert.match(page.body, /2:30/);
+    assert.doesNotMatch(page.body, /2:30/);
     assert.match(page.body, /bridge/);
     const editPath = page.body.match(/href="(\/settings\/\d+\/edit)"/)[1];
     const settingId = editPath.match(/\/settings\/(\d+)/)[1];
@@ -171,6 +176,22 @@ test('serves the catalogue over HTTP', async () => {
     assert.equal(lostEditor.status, 404);
     const lostUpdate = await send('POST', '/settings/999999', new URLSearchParams({ name: 'Nope' }));
     assert.equal(lostUpdate.status, 404);
+
+    const missingBoard = await send('POST', '/pedals/999999/board', new URLSearchParams({ on: '1' }));
+    assert.equal(missingBoard.status, 404);
+    const onBoard = await send('POST', `/pedals/${id}/board`, new URLSearchParams({ on: '1' }));
+    assert.equal(onBoard.status, 303);
+    assert.equal(onBoard.location, '/');
+    const board = await send('GET', '/board');
+    assert.equal(board.status, 200);
+    assert.match(board.body, /Blues Driver/);
+    assert.match(board.body, /Crunch 2/);
+    assert.match(board.body, /Gain/);
+    assert.doesNotMatch(board.body, /8:40/);
+    const offBoard = await send('POST', `/pedals/${id}/board`, new URLSearchParams({ on: '0' }));
+    assert.equal(offBoard.status, 303);
+    const cleared = await send('GET', '/board');
+    assert.doesNotMatch(cleared.body, /Blues Driver/);
 
     const removedSetting = await send('POST', `/settings/${settingId}/delete`);
     assert.equal(removedSetting.status, 303);

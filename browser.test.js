@@ -4,7 +4,7 @@ const browserScript = require('./browser');
 const { notFound } = require('./views');
 
 test('pages inline the knob script', () => {
-  assert.match(browserScript, /function formatPot\(v\)/);
+  assert.match(browserScript, /aria-valuenow/);
   assert.match(browserScript, /e\.key === 'ArrowRight'/);
   assert.ok(notFound().includes(browserScript));
 });

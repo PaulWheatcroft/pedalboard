@@ -1,14 +1,6 @@
 // Browser script for the knobs, inlined by the HTML layout.
-module.exports = `function formatPot(v) {
-  v = Number(v);
-  var from12 = (v + 420) % 720;
-  var h = Math.floor(from12 / 60) || 12;
-  var m = String(from12 % 60).padStart(2, '0');
-  return h + ':' + m;
-}
-document.querySelectorAll('.knob').forEach(function (knob) {
+module.exports = `document.querySelectorAll('.knob').forEach(function (knob) {
   var input = knob.querySelector('input');
-  var out = knob.querySelector('output');
   var pointer = knob.querySelector('.pointer');
   var svg = knob.querySelector('svg');
   knob.classList.add('js');
@@ -22,9 +14,7 @@ document.querySelectorAll('.knob').forEach(function (knob) {
   function render() {
     var v = Number(input.value);
     pointer.setAttribute('transform', 'rotate(' + (-150 + (v / 600) * 300) + ' 50 50)');
-    out.textContent = formatPot(v);
     knob.setAttribute('aria-valuenow', String(v));
-    knob.setAttribute('aria-valuetext', formatPot(v));
   }
   function setFromPoint(clientX, clientY) {
     var box = svg.getBoundingClientRect();

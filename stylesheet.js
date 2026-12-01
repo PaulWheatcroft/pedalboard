@@ -74,11 +74,30 @@ const app = `
   .knob svg { touch-action: none; cursor: grab; }
   .knob.js svg:active { cursor: grabbing; }
   .knob.js input[type=range] { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip: rect(0 0 0 0); }
-  .clock { font-variant-numeric: tabular-nums; font-weight: 600; }
-  .readout { display: inline-flex; align-items: center; gap: .35rem; white-space: nowrap; }
+  .readout { display: inline-flex; align-items: center; white-space: nowrap; }
   fieldset.switch { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .8rem; width: auto; }
   fieldset.switch legend { width: 100%; margin-bottom: 0; }
   fieldset.switch label { display: inline-flex; align-items: center; gap: .35rem; width: auto; margin: 0; }
+
+  button.board-toggle { width: auto; margin: 0; padding: .35rem .7rem; white-space: nowrap; }
+  button.board-toggle[aria-pressed="false"] {
+    --pico-background-color: transparent;
+    --pico-border-color: var(--pico-primary);
+    --pico-color: var(--pico-primary);
+  }
+
+  .board { display: flex; flex-direction: column; gap: 1rem; }
+  article.board-card { margin-bottom: 0; }
+  article.board-card > header h2 { margin-bottom: 0; font-size: 1.35rem; }
+  article.board-card > header h2 a { text-decoration: none; }
+  article.board-card > header p { margin: 0; }
+  .board-setting h3 { margin-bottom: .25rem; font-size: 1rem; color: var(--pico-muted-color); }
+  .board-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    padding: .65rem 0; border-bottom: var(--pico-border-width) solid var(--pico-muted-border-color);
+  }
+  .board-row:last-child { border-bottom: 0; }
+  .board-name { font-weight: 600; }
 `;
 
 module.exports = `${pico}\n${app}`;

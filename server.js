@@ -11,6 +11,22 @@ const route = (method, pattern, handler) =>
 // --- Routes ---------------------------------------------------------------
 route('GET', '/', (req, res) => html(res, views.pedalList(db.listPedals())));
 
+route('GET', '/board', (req, res) => {
+  const cards = db.listBoard().map(pedal => ({
+    pedal,
+    params: db.getParameters(pedal.id),
+    settings: db.getSettings(pedal.id),
+  }));
+  html(res, views.boardPage(cards));
+});
+
+route('POST', '/pedals/:id/board', async (req, res, { id }) => {
+  if (!db.getPedal(id)) return html(res, views.notFound(), 404);
+  const f = await form(req);
+  db.setOnBoard(id, f.get('on') === '1');
+  redirect(res, '/');
+});
+
 route('GET', '/pedals/new', (req, res) => html(res, views.newPedalForm()));
 
 route('POST', '/pedals', async (req, res) => {
